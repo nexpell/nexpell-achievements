@@ -3,6 +3,6 @@
     "slug": "achievements",
     "version": "1.0.0",
     "author": "Nexpell",
-    "description": "Erfolge und Auszeichnungen für Benutzer",
+    "description": "Achievement and reward system",
     "api_version": 1
 }
