@@ -1,0 +1,8 @@
+{
+    "name": "Achievements",
+    "slug": "achievements",
+    "version": "1.0.0",
+    "author": "Nexpell",
+    "description": "Erfolge und Auszeichnungen für Benutzer",
+    "api_version": 1
+}
