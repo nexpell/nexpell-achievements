@@ -865,7 +865,7 @@ elseif ($action === 'settings') {
                             <div id="preview-yes" class="alert alert-light">
                                 <h6 class="alert-heading"><?= $languageService->get('preview_blocked') ?></h6>
                                 <div class="d-flex align-items-center">
-                                    <img src="<?= htmlspecialchars($upload_path_web . ($settings['custom_locked_icon'] ?? 'locked-archv.png')) ?>"
+                                    <img src="<?= htmlspecialchars($upload_path_web . ($settings['custom_locked_icon'] ?? 'locked.png')) ?>"
                                         alt="Vorschau" style="width: 50px; height: 50px; margin-right: 15px;">
                                     <div><?= $languageService->get('blocked_info') ?></div>
                                 </div>
@@ -874,7 +874,7 @@ elseif ($action === 'settings') {
                             <div id="preview-no" class="alert alert-light">
                                 <h6 class="alert-heading"><?= $languageService->get('preview_blocked_visible') ?></h6>
                                 <div class="d-flex align-items-center">
-                                    <img src="<?= htmlspecialchars($upload_path_web . ($sample_icon ?: 'visible.png')) ?>"
+                                    <img src="<?= htmlspecialchars($upload_path_web . ($sample_icon ?: 'admin.png')) ?>"
                                         alt="Vorschau" style="width: 50px; height: 50px; margin-right: 15px; filter: grayscale(90%);">
                                     <div><?= $languageService->get('blocked_info_visible') ?></div>
                                 </div>

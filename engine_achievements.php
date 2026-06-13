@@ -526,7 +526,7 @@ function achievements_get_profile_widgets($userID) {
         $achievements_grid_items = '<div class="col alert alert-info">' . $languageService->get("no_achievements") . '</div>';
     } else {
         foreach ($processed_achievements as $ach) {
-            $img = !$ach['is_unlocked'] ? ($user_stats['locked_icon'] ?? 'locked-archv.png') : $ach['image'];
+            $img = !$ach['is_unlocked'] ? ($user_stats['locked_icon'] ?? 'locked.png') : $ach['image'];
             $achievements_grid_items .= '
                 <div class="col-lg-4 col-md-6 text-center mb-4">
                     <img src="' . htmlspecialchars($image_path . $img) . '" alt="' . htmlspecialchars($ach['name']) . '" style="width: 80px; height: 80px;" class="mb-2">

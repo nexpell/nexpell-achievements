@@ -135,7 +135,7 @@ $user_stats['roles'] = $roles ?? [];
     }
 
     $processed_achievements = [];
-    $image_path = 'includes/plugins/achievements/images/icons/';
+    $image_path = '/includes/plugins/achievements/images/icons/';
 
     foreach ($regular_achievements as $row) {
         $current_value = 0;
@@ -239,7 +239,7 @@ $user_stats['roles'] = $roles ?? [];
         // Icon-Logik
         $image_name = $row['image'];
         if (!$ach['is_unlocked'] && ($settings['hide_locked_icon'] ?? 'yes') === 'yes') {
-            $image_name = $settings['custom_locked_icon'] ?? 'locked-archv.png';
+            $image_name = $settings['custom_locked_icon'] ?? 'locked.png';
         }
         $full_image_path = $image_path . $image_name;
 
