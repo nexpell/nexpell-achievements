@@ -1,4 +1,22 @@
 <?php
+if (!function_exists('safe_query')) {
+    die('Access denied');
+}
+
+global $_database, $plugin;
+
+$modulname = 'achievements';
+$version = isset($plugin['version']) ? (string)$plugin['version'] : ($version ?? '1.0.4');
+$pluginName = 'Achievements';
+$pluginPath = 'includes/plugins/achievements/';
+
+if (!function_exists('achievements_sql')) {
+    function achievements_sql($value): string
+    {
+        return escape((string)$value);
+    }
+}
+
 // Failsafe: ensure admin log table exists before any reads.
 safe_query("CREATE TABLE IF NOT EXISTS plugins_achievements_admin_log (
   id int(11) NOT NULL AUTO_INCREMENT,
@@ -113,19 +131,29 @@ safe_query("INSERT IGNORE INTO plugins_achievements_settings (setting_key, setti
 
 ## PLUGIN SYSTEM SETTINGS #######################################################
 
-$check = safe_query("SELECT modulname FROM settings_plugins WHERE modulname = 'achievements'");
-if (mysqli_num_rows($check) == 0) {
-    safe_query("INSERT IGNORE INTO settings_plugins
-        (modulname, admin_file, activate, author, website, index_link, version, path, status_display, plugin_display, widget_display, delete_display, sidebar)
-    VALUES
-        ('achievements', 'admin_achievements', 1, 'Fjolnd', 'https://www.nexpell.de', 'achievements', '1.0', 'includes/plugins/achievements/', 1, 1, 1, 1, 'activated')
-    ");
-} else {
+$pluginRes = safe_query("SELECT pluginID FROM settings_plugins WHERE modulname = 'achievements' LIMIT 1");
+if ($pluginRes && ($pluginRow = mysqli_fetch_assoc($pluginRes))) {
     safe_query("UPDATE settings_plugins SET
         admin_file = 'admin_achievements',
-        path = 'includes/plugins/achievements/',
-        version = '1.0'
-        WHERE modulname = 'achievements'
+        activate = 1,
+        author = 'Fjolnd',
+        website = 'https://www.nexpell.de',
+        index_link = 'achievements',
+        hiddenfiles = '',
+        version = '" . achievements_sql($version) . "',
+        path = '" . achievements_sql($pluginPath) . "',
+        status_display = 1,
+        plugin_display = 1,
+        widget_display = 1,
+        delete_display = 1,
+        sidebar = 'activated'
+        WHERE pluginID = " . (int)$pluginRow['pluginID'] . "
+    ");
+} else {
+    safe_query("INSERT INTO settings_plugins
+        (modulname, admin_file, activate, author, website, index_link, hiddenfiles, version, path, status_display, plugin_display, widget_display, delete_display, sidebar)
+    VALUES
+        ('achievements', 'admin_achievements', 1, 'Fjolnd', 'https://www.nexpell.de', 'achievements', '', '" . achievements_sql($version) . "', '" . achievements_sql($pluginPath) . "', 1, 1, 1, 1, 'activated')
     ");
 }
 
@@ -150,22 +178,30 @@ Gli utenti ricevono automaticamente o manualmente risultati (badge) per attivita
 
 ## NAVIGATION ###################################################################
 
-safe_query("
-    INSERT IGNORE INTO `navigation_dashboard_links`
-        (`catID`, `modulname`, `url`, `sort`)
-    VALUES
-        (3, 'achievements', 'admincenter.php?site=admin_achievements', 1)
-");
-
 $linkID = 0;
 $linkRes = safe_query("
     SELECT linkID
     FROM navigation_dashboard_links
-    WHERE modulname = 'achievements' AND url = 'admincenter.php?site=admin_achievements'
+    WHERE modulname = 'achievements'
     ORDER BY linkID ASC LIMIT 1
 ");
 if ($linkRes && ($linkRow = mysqli_fetch_assoc($linkRes))) {
     $linkID = (int) ($linkRow['linkID'] ?? 0);
+    safe_query("
+        UPDATE navigation_dashboard_links SET
+            catID = 3,
+            url = 'admincenter.php?site=admin_achievements',
+            sort = 1
+        WHERE linkID = " . $linkID . "
+    ");
+} else {
+    safe_query("
+        INSERT INTO `navigation_dashboard_links`
+            (`catID`, `modulname`, `url`, `sort`)
+        VALUES
+            (3, 'achievements', 'admincenter.php?site=admin_achievements', 1)
+    ");
+    $linkID = (int)mysqli_insert_id($_database);
 }
 if ($linkID > 0) {
     safe_query("
@@ -182,22 +218,32 @@ if ($linkID > 0) {
     ");
 }
 
-safe_query("
-    INSERT IGNORE INTO `navigation_website_sub`
-        (`mnavID`, `modulname`, `url`, `sort`, `indropdown`, `last_modified`)
-    VALUES
-        (3, 'achievements', 'index.php?site=achievements', 1, 1, NOW())
-");
-
 $snavID = 0;
 $snavRes = safe_query("
     SELECT snavID
     FROM navigation_website_sub
-    WHERE modulname = 'achievements' AND url = 'index.php?site=achievements'
+    WHERE modulname = 'achievements'
     ORDER BY snavID ASC LIMIT 1
 ");
 if ($snavRes && ($snavRow = mysqli_fetch_assoc($snavRes))) {
     $snavID = (int) ($snavRow['snavID'] ?? 0);
+    safe_query("
+        UPDATE navigation_website_sub SET
+            mnavID = 3,
+            url = 'index.php?site=achievements',
+            sort = 1,
+            indropdown = 1,
+            last_modified = NOW()
+        WHERE snavID = " . $snavID . "
+    ");
+} else {
+    safe_query("
+        INSERT INTO `navigation_website_sub`
+            (`mnavID`, `modulname`, `url`, `sort`, `indropdown`, `last_modified`)
+        VALUES
+            (3, 'achievements', 'index.php?site=achievements', 1, 1, NOW())
+    ");
+    $snavID = (int)mysqli_insert_id($_database);
 }
 if ($snavID > 0) {
     safe_query("
