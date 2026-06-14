@@ -1,78 +1,64 @@
 <?php
+
 if (!function_exists('safe_query')) {
     die('Access denied');
 }
 
-global $_database, $plugin;
+global $plugin;
 
-$modulname = 'achievements';
-$version = isset($plugin['version']) ? (string)$plugin['version'] : ($version ?? '1.0.4');
-$pluginName = 'Achievements';
-$pluginPath = 'includes/plugins/achievements/';
+PluginInstallerHelper::install([
 
-if (!function_exists('achievements_sql')) {
-    function achievements_sql($value): string
-    {
-        return escape((string)$value);
-    }
-}
+    'modulname'  => 'achievements',
+    'name'       => 'Achievements',
+    'version'    => (string)($plugin['version'] ?? '0.0.0'),
+    'author'     => 'Fjolnd',
+    'website'    => 'https://www.nexpell.de',
+    'path'       => 'includes/plugins/achievements/',
 
-PluginInstallerHelper::registerPlugin([
-    'modulname'   => 'achievements',
-    'name'        => 'Achievements',
-    'version'     => $version,
-    'admin_file'  => 'admin_achievements',
-    'path'        => $pluginPath,
-    'author'      => 'Fjolnd',
-    'website'     => 'https://www.nexpell.de',
-    'index_link'  => 'achievements',
-    'hiddenfiles' => '',
-    'sidebar'     => 'activated'
-]);
+    'admin_file' => 'admin_achievements',
+    'index_link' => 'achievements',
+    'sidebar'    => 'activated',
 
-PluginInstallerHelper::addLanguageItem('plugin_info_achievements', 'achievements', [
-    'de' => 'Das Achievements Plugin erweitert Nexpell um ein flexibles Belohnungs- und Auszeichnungssystem. Benutzer erhalten automatisch oder manuell vergebene Errungenschaften (Badges) für bestimmte Aktivitäten, Meilensteine oder besondere Leistungen.',
-    'en' => 'The Achievements plugin extends Nexpell with a flexible reward and recognition system. Users receive automatically or manually assigned achievements (badges) for specific activities, milestones, or special accomplishments.',
-    'it' => 'Il plugin Achievements estende Nexpell con un sistema flessibile di premi e riconoscimenti. Gli utenti ricevono automaticamente o manualmente risultati (badge) per attività specifiche, traguardi o prestazioni speciali.'
-]);
+    'languages' => [
+        'plugin_info_achievements' => [
+            'de' => 'Das Achievements Plugin erweitert Nexpell um ein flexibles Belohnungs- und Auszeichnungssystem. Benutzer erhalten automatisch oder manuell vergebene Errungenschaften (Badges) für bestimmte Aktivitäten, Meilensteine oder besondere Leistungen.',
+            'en' => 'The Achievements plugin extends Nexpell with a flexible reward and recognition system. Users receive automatically or manually assigned achievements (badges) for specific activities, milestones, or special accomplishments.',
+            'it' => 'Il plugin Achievements estende Nexpell con un sistema flessibile di premi e riconoscimenti. Gli utenti ricevono automaticamente o manualmente risultati (badge) per attività specifiche, traguardi o prestazioni speciali.'
+        ]
+    ],
 
-PluginInstallerHelper::registerAdminNavigation([
-    'modulname' => 'achievements',
-    'url'       => 'admincenter.php?site=admin_achievements',
-    'catID'     => 3,
-    'sort'      => 1,
-    'labels'    => [
-        'de' => 'Errungenschaften',
-        'en' => 'Achievements',
-        'it' => 'Risultati'
+    'permissions' => [
+        'achievements'
+    ],
+
+    'admin_navigation' => [
+        [
+            'url'   => 'admincenter.php?site=admin_achievements',
+            'catID' => 3,
+            'sort'  => 1,
+            'labels' => [
+                'de' => 'Errungenschaften',
+                'en' => 'Achievements',
+                'it' => 'Risultati'
+            ]
+        ]
+    ],
+
+    'website_navigation' => [
+        [
+            'url'        => 'index.php?site=achievements',
+            'mnavID'     => 3,
+            'sort'       => 1,
+            'indropdown' => 1,
+            'labels' => [
+                'de' => 'Errungenschaften',
+                'en' => 'Achievements',
+                'it' => 'Risultati'
+            ]
+        ]
     ]
+
 ]);
-
-PluginInstallerHelper::registerWebsiteNavigation([
-    'modulname' => 'achievements',
-    'url'       => 'index.php?site=achievements',
-    'mnavID'    => 3,
-    'sort'      => 1,
-    'labels'    => [
-        'de' => 'Errungenschaften',
-        'en' => 'Achievements',
-        'it' => 'Risultati'
-    ]
-]);
-
-PluginInstallerHelper::registerAdminRight('achievements');
-
-// Failsafe: ensure admin log table exists before any reads.
-safe_query("CREATE TABLE IF NOT EXISTS plugins_achievements_admin_log (
-  id int(11) NOT NULL AUTO_INCREMENT,
-  user_id int(11) NOT NULL,
-  admin_id int(11) NOT NULL,
-  log_type enum('manual_award','bonus_points') NOT NULL,
-  related_id int(11) DEFAULT NULL COMMENT 'Für achievement_id bei manual_award',
-  value int(11) DEFAULT NULL COMMENT 'Für die Punktzahl bei bonus_points',
-  timestamp datetime DEFAULT current_timestamp(),
-  PRIMARY KEY (id)
-) DEFAULT CHARSET=utf8mb4;");
 
 ## CREATE TABLES #################################################################
 
@@ -173,5 +159,3 @@ safe_query("INSERT IGNORE INTO plugins_achievements_settings (setting_key, setti
 ('weight_Ratings', '5'),
 ('weight_Sponsoren', '5'),
 ('weight_ToDo', '3');");
-
-?>
