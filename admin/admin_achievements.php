@@ -542,7 +542,14 @@ if ($action === "add" || $action === "edit") {
                             <label for="trigger_condition_select" class="form-label"><?= $languageService->get('activity') ?></label>
                             <select class="form-select" name="trigger_condition_select" id="trigger_condition_select" <?= $isSystemAchievement ? 'disabled' : '' ?>>
                                 <?php foreach($weighted_categories as $cat): ?>
-                                    <option value="<?= htmlspecialchars($cat) ?>" <?= ($data['trigger_condition'] == $cat) ? 'selected' : '' ?>><?= htmlspecialchars($cat) ?></option>
+                                    <?php
+                                        $conditionKey = 'achievement_condition_' . $cat;
+                                        $conditionLabel = $languageService->get($conditionKey);
+                                        if ($conditionLabel === $conditionKey || $conditionLabel === '[' . $conditionKey . ']') {
+                                            $conditionLabel = $cat;
+                                        }
+                                    ?>
+                                    <option value="<?= htmlspecialchars($cat) ?>" <?= ($data['trigger_condition'] == $cat) ? 'selected' : '' ?>><?= htmlspecialchars($conditionLabel) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -1452,7 +1459,7 @@ else {
                                                 $langKey = 'achievement_condition_' . $row['trigger_condition'];
                                                 $condition_display = $languageService->get($langKey);
 
-                                                if ($condition_display === $langKey) {
+                                                if ($condition_display === $langKey || $condition_display === '[' . $langKey . ']') {
                                                     $condition_display = $row['trigger_condition'];
                                                 }
                                             ?>
