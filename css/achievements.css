@@ -82,8 +82,16 @@
 .achievement-card.locked img {
     filter: grayscale(90%);
 }
+.card.achievement-card.unlocked,
 .achievement-card.unlocked {
-    border-color: #198754;
-    border-width: 2px;
+    --achievement-unlocked-color: var(--nx-color-primary, var(--bs-primary, #f47b13));
+    border-color: var(--achievement-unlocked-color) !important;
+    border-style: solid !important;
+    border-width: 2px !important;
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--achievement-unlocked-color) 42%, transparent),
+        0 0 0 .18rem color-mix(in srgb, var(--achievement-unlocked-color) 18%, transparent),
+        var(--bs-box-shadow-sm, 0 .125rem .25rem rgba(0, 0, 0, .075)) !important;
 }
+
 /* FRONTEND END */

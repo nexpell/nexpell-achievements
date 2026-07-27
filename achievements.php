@@ -25,6 +25,13 @@ $data_array_head = [
 ];
 echo $tpl->loadTemplate("achievements", "head", $data_array_head, 'plugin');
 
+if (!defined('ACHIEVEMENTS_FRONTEND_CSS_LOADED')) {
+    define('ACHIEVEMENTS_FRONTEND_CSS_LOADED', true);
+    $achievementsCssPath = __DIR__ . '/css/achievements.css';
+    $achievementsCssVersion = file_exists($achievementsCssPath) ? filemtime($achievementsCssPath) : time();
+    echo '<link rel="stylesheet" href="/includes/plugins/achievements/css/achievements.css?v=' . (int)$achievementsCssVersion . '">' . PHP_EOL;
+}
+
 
 /**
  * Erstellt den HTML-Code für den Fortschrittsbalken.
@@ -115,6 +122,25 @@ $user_stats['bonus_points']     = $user_stats['bonus_points'] ?? 0;
 
 // Rollen anhängen (falls separat geladen)
 $user_stats['roles'] = $roles ?? [];
+
+$manual_awards = [];
+if (table_Exists('plugins_achievements_admin_log')) {
+    $stmt = $_database->prepare("
+        SELECT l.related_id, COALESCE(u.username, 'Admin') AS admin_name
+        FROM plugins_achievements_admin_log l
+        LEFT JOIN users u ON u.userID = l.admin_id
+        WHERE l.user_id = ? AND l.log_type = 'manual_award' AND l.related_id IS NOT NULL
+    ");
+    if ($stmt) {
+        $stmt->bind_param('i', $userID);
+        $stmt->execute();
+        $manualResult = $stmt->get_result();
+        while ($manualRow = $manualResult->fetch_assoc()) {
+            $manual_awards[(int)$manualRow['related_id']] = (string)$manualRow['admin_name'];
+        }
+        $stmt->close();
+    }
+}
 
     // Eine einzige Abfrage für alle Achievements (ohne DB-Sortierung, da wir in PHP sortieren)
     $all_achievements_result = $_database->query("SELECT * FROM plugins_achievements");
@@ -270,7 +296,8 @@ $user_stats['roles'] = $roles ?? [];
                 'description' => $description,
                 'requirement' => $ach['requirement_text'],
                 'progress_html' => $progress_html,
-                'unlocked_class' => $ach['is_unlocked'] ? 'unlocked' : 'locked'
+                'unlocked_class' => $ach['is_unlocked'] ? 'unlocked border border-2 border-primary' : 'locked',
+                'unlocked_style' => $ach['is_unlocked'] ? 'style="border: 2px solid var(--nx-color-primary, var(--bs-primary, #f47b13)) !important; box-shadow: inset 0 0 0 1px rgba(244, 123, 19, .48), 0 0 0 .18rem rgba(244, 123, 19, .16), var(--bs-box-shadow-sm, 0 .125rem .25rem rgba(0, 0, 0, .075)) !important;"' : ''
             ];
             $all_achievements_html .= $tpl->loadTemplate("achievements", "overview_item", $data_array_item, 'plugin');
         }
@@ -287,7 +314,8 @@ $user_stats['roles'] = $roles ?? [];
             'description' => $desc,
             'requirement' => '',
             'progress_html' => '',
-            'unlocked_class' => 'unlocked'
+            'unlocked_class' => 'unlocked border border-2 border-primary',
+            'unlocked_style' => 'style="border: 2px solid var(--nx-color-primary, var(--bs-primary, #f47b13)) !important; box-shadow: inset 0 0 0 1px rgba(244, 123, 19, .48), 0 0 0 .18rem rgba(244, 123, 19, .16), var(--bs-box-shadow-sm, 0 .125rem .25rem rgba(0, 0, 0, .075)) !important;"'
         ];
         $all_achievements_html .= $tpl->loadTemplate("achievements", "overview_item", $data_array_item, 'plugin');
     }
