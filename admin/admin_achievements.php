@@ -95,8 +95,8 @@ if ($action === 'add_points' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_insert = $_database->prepare("INSERT INTO plugins_achievements_admin_log (user_id, admin_id, log_type, value) VALUES (?, ?, 'bonus_points', ?)");
         $stmt_insert->bind_param("iii", $target_user_id, $admin_id, $points_to_add);
         if ($stmt_insert->execute()) {
-            nx_audit_action('admin_achievements', 'add_points', 'user', (string)$target_user_id, 'admincenter.php?site=achievements&action=add_points', ['user_id' => (int)$target_user_id, 'points' => (int)$points_to_add]);
-            nx_redirect('admincenter.php?site=achievements&action=add_points', 'success', 'alert_saved', false);
+            nx_audit_action('admin_achievements', 'add_points', 'user', (string)$target_user_id, 'admincenter.php?site=admin_achievements&action=add_points', ['user_id' => (int)$target_user_id, 'points' => (int)$points_to_add]);
+            nx_redirect('admincenter.php?site=admin_achievements&action=add_points', 'success', 'alert_saved', false);
         } else {
             nx_alert('danger', nx_translate('points_error').' '.htmlspecialchars($stmt_insert->error), false, true, true);
             $stmt_insert->close();
@@ -133,8 +133,8 @@ if ($action === 'manual_award' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_insert = $_database->prepare("INSERT INTO plugins_achievements_admin_log (user_id, admin_id, log_type, related_id) VALUES (?, ?, 'manual_award', ?)");
         $stmt_insert->bind_param("iii", $target_user_id, $admin_id, $achievement_id);
         if ($stmt_insert->execute()) {
-            nx_audit_action('admin_achievements', 'manual_award', 'achievement', (string)$achievement_id, 'admincenter.php?site=achievements&action=manual_award', ['user_id' => (int)$target_user_id, 'achievement_id' => (int)$achievement_id]);
-            nx_redirect('admincenter.php?site=achievements&action=manual_award', 'success', 'alert_saved', false);
+            nx_audit_action('admin_achievements', 'manual_award', 'achievement', (string)$achievement_id, 'admincenter.php?site=admin_achievements&action=manual_award', ['user_id' => (int)$target_user_id, 'achievement_id' => (int)$achievement_id]);
+            nx_redirect('admincenter.php?site=admin_achievements&action=manual_award', 'success', 'alert_saved', false);
         } else {
             nx_alert('danger', nx_translate('award_user_error').' '.$stmt_insert->error, false, true, true);
             $stmt_insert->close();
@@ -153,12 +153,12 @@ if ($action === 'delete_bonus_log' && isset($_GET['log_id'])) {
     $stmt = $_database->prepare("DELETE FROM plugins_achievements_admin_log WHERE id = ?");
     $stmt->bind_param("i", $log_id);
     if ($stmt->execute() && $stmt->affected_rows > 0) {
-        nx_audit_delete('admin_achievements', (string)$log_id, (string)$log_id, 'admincenter.php?site=achievements&action=add_points');
-        nx_redirect('admincenter.php?site=achievements&action=add_points', 'success', 'alert_deleted', false);
+        nx_audit_delete('admin_achievements', (string)$log_id, (string)$log_id, 'admincenter.php?site=admin_achievements&action=add_points');
+        nx_redirect('admincenter.php?site=admin_achievements&action=add_points', 'success', 'alert_deleted', false);
     }
     $stmt->close();
 
-    nx_redirect('admincenter.php?site=achievements&action=add_points', 'danger', 'alert_not_found', false);
+    nx_redirect('admincenter.php?site=admin_achievements&action=add_points', 'danger', 'alert_not_found', false);
 }
 
 // MANUELLEN AWARD LÖSCHEN
@@ -174,7 +174,7 @@ if ($action === 'delete_manual_award' && isset($_GET['id'])) {
 
     if ($stmt->execute() && $stmt->affected_rows > 0) {
         nx_redirect(
-            'admincenter.php?site=achievements&action=manual_award',
+            'admincenter.php?site=admin_achievements&action=manual_award',
             'success',
             'alert_deleted',
             false
@@ -184,7 +184,7 @@ if ($action === 'delete_manual_award' && isset($_GET['id'])) {
     $stmt->close();
 
     nx_redirect(
-        'admincenter.php?site=achievements&action=manual_award',
+        'admincenter.php?site=admin_achievements&action=manual_award',
         'danger',
         'alert_not_found',
         false
@@ -239,8 +239,8 @@ if ($action === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    nx_audit_update('admin_achievements', null, true, null, 'admincenter.php?site=achievements&action=settings');
-    nx_redirect('admincenter.php?site=achievements&action=settings', 'success', 'alert_saved', false);
+    nx_audit_update('admin_achievements', null, true, null, 'admincenter.php?site=admin_achievements&action=settings');
+    nx_redirect('admincenter.php?site=admin_achievements&action=settings', 'success', 'alert_saved', false);
 }
 
 // AJAX-LÖSCHUNG (ACHIEVEMENT)
@@ -279,8 +279,8 @@ if ($action === 'delete' && isset($_GET['id'])) {
     $stmt = $_database->prepare("DELETE FROM plugins_achievements WHERE id = ?");
     $stmt->bind_param("i", $id);
     if ($stmt->execute() && $stmt->affected_rows > 0) {
-        nx_audit_delete('admin_achievements', (string)$id, ($achName !== '' ? $achName : (string)$id), 'admincenter.php?site=achievements');
-        nx_redirect('admincenter.php?site=achievements', 'success', 'alert_deleted', false);
+        nx_audit_delete('admin_achievements', (string)$id, ($achName !== '' ? $achName : (string)$id), 'admincenter.php?site=admin_achievements');
+        nx_redirect('admincenter.php?site=admin_achievements', 'success', 'alert_deleted', false);
     }
     $stmt->close();
 
@@ -308,8 +308,8 @@ if ($action === 'deletecategory' && isset($_GET['id'])) {
     $stmt = $_database->prepare("DELETE FROM plugins_achievements_categories WHERE id = ?");
     $stmt->bind_param("i", $id);
     if ($stmt->execute() && $stmt->affected_rows > 0) {
-        nx_audit_delete('admin_achievements', (string)$id, ($catName !== '' ? $catName : (string)$id), 'admincenter.php?site=achievements&action=categories');
-        nx_redirect('admincenter.php?site=achievements&action=categories', 'success', 'alert_deleted', false);
+        nx_audit_delete('admin_achievements', (string)$id, ($catName !== '' ? $catName : (string)$id), 'admincenter.php?site=admin_achievements&action=categories');
+        nx_redirect('admincenter.php?site=admin_achievements&action=categories', 'success', 'alert_deleted', false);
     }
     $stmt->close();
 
@@ -342,7 +342,7 @@ if ($action === "add" || $action === "edit") {
                 }
             }
         } else {
-            nx_redirect('admincenter.php?site=achievements', 'danger', 'alert_not_found', false);
+            nx_redirect('admincenter.php?site=admin_achievements', 'danger', 'alert_not_found', false);
         }
         $stmt->close();
     }
@@ -432,12 +432,12 @@ if ($action === "add" || $action === "edit") {
             
             if ($stmt->execute() && $stmt->affected_rows > 0) {
                 if ($isEdit) {
-                    nx_audit_update('admin_achievements', (string)$id, true, $data['name'] ?? null, 'admincenter.php?site=achievements');
+                    nx_audit_update('admin_achievements', (string)$id, true, $data['name'] ?? null, 'admincenter.php?site=admin_achievements');
                 } else {
                     $newId = (int)($_database->insert_id ?? 0);
-                    nx_audit_create('admin_achievements', (string)$newId, $data['name'] ?? null, 'admincenter.php?site=achievements');
+                    nx_audit_create('admin_achievements', (string)$newId, $data['name'] ?? null, 'admincenter.php?site=admin_achievements');
                 }
-                nx_redirect('admincenter.php?site=achievements', 'success', 'alert_saved', false);
+                nx_redirect('admincenter.php?site=admin_achievements', 'success', 'alert_saved', false);
             } else {
                 nx_alert('danger', nx_translate('error_save').' '.$stmt->error, false, true, true);
             }
@@ -465,7 +465,7 @@ if ($action === "add" || $action === "edit") {
             </div>
         </div>
         <div class="card-body">
-            <form method="post" enctype="multipart/form-data" action="admincenter.php?site=achievements&action=<?= $isEdit ? 'edit&id='.$id : 'add' ?>">
+            <form method="post" enctype="multipart/form-data" action="admincenter.php?site=admin_achievements&action=<?= $isEdit ? 'edit&id='.$id : 'add' ?>">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                 <div class="row">
                     <div class="col-md-8">
@@ -710,12 +710,12 @@ elseif ($action === 'categories' || $action === 'addcategory' || $action === 'ed
                 $stmt->bind_param("ss", $catData['name'], $catData['description']);
             }
             if ($stmt->execute() && $stmt->affected_rows > 0) {
-                if ($isEditCat) nx_audit_update('admin_achievements', (string)$catId, true, $catData['name'], 'admincenter.php?site=achievements&action=categories');
+                if ($isEditCat) nx_audit_update('admin_achievements', (string)$catId, true, $catData['name'], 'admincenter.php?site=admin_achievements&action=categories');
                 else {
                     $newId = (int)($_database->insert_id ?? 0);
-                    nx_audit_create('admin_achievements', (string)$newId, $catData['name'], 'admincenter.php?site=achievements&action=categories');
+                    nx_audit_create('admin_achievements', (string)$newId, $catData['name'], 'admincenter.php?site=admin_achievements&action=categories');
                 }
-                nx_redirect('admincenter.php?site=achievements&action=categories', 'success', 'alert_saved', false);
+                nx_redirect('admincenter.php?site=admin_achievements&action=categories', 'success', 'alert_saved', false);
             } else {
                 nx_alert('warning', nx_translate('required_category'), false, true, true);
             }
@@ -750,9 +750,9 @@ elseif ($action === 'categories' || $action === 'addcategory' || $action === 'ed
                                 <td><?= htmlspecialchars($catRow['name']) ?></td>
                                 <td><?= htmlspecialchars($catRow['description']) ?></td>
                                 <td class="text-end">
-                                    <a href="admincenter.php?site=achievements&action=editcategory&id=<?= (int)$catRow['id'] ?>" class="btn btn-warning"><i class="bi bi-pencil-square"></i> <?= $languageService->get('edit') ?></a>
+                                    <a href="admincenter.php?site=admin_achievements&action=editcategory&id=<?= (int)$catRow['id'] ?>" class="btn btn-warning"><i class="bi bi-pencil-square"></i> <?= $languageService->get('edit') ?></a>
                                     <?php
-                                        $deleteUrl = 'admincenter.php?site=achievements' . '&action=deletecategory' . '&id=' . (int)$catRow['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
+                                        $deleteUrl = 'admincenter.php?site=admin_achievements' . '&action=deletecategory' . '&id=' . (int)$catRow['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
                                     ?>
 
                                     <a href="#" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-confirm-url="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
@@ -777,7 +777,7 @@ elseif ($action === 'categories' || $action === 'addcategory' || $action === 'ed
                 </div>
                 <div class="card-body">
                     <?php if ($errorCat): ?><div class="alert alert-danger"><?= htmlspecialchars($errorCat) ?></div><?php endif; ?>
-                    <form method="post" action="admincenter.php?site=achievements&action=<?= $isEditCat ? 'editcategory&id='.$catId : 'addcategory' ?>">
+                    <form method="post" action="admincenter.php?site=admin_achievements&action=<?= $isEditCat ? 'editcategory&id='.$catId : 'addcategory' ?>">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                         <div class="mb-3"><label class="form-label" for="name">Name:</label><input type="text" name="name" id="name" class="form-control" value="<?= htmlspecialchars($catData['name']) ?>"></div>
                         <div class="mb-3"><label class="form-label" for="description"><?= $languageService->get('description') ?></label><textarea name="description" id="description" class="form-control" rows="3"><?= htmlspecialchars($catData['description']) ?></textarea></div>
@@ -832,7 +832,7 @@ elseif ($action === 'settings') {
     $sample_icon = ($sample_icon_res && $sample_icon_res->num_rows > 0) ? $sample_icon_res->fetch_assoc()['image'] : '';
 
     ?>
-    <form method="post" action="admincenter.php?site=achievements&action=settings" enctype="multipart/form-data">
+    <form method="post" action="admincenter.php?site=admin_achievements&action=settings" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
         <div class="row g-3">
@@ -1012,7 +1012,7 @@ elseif ($action === 'manual_award') {
                 <div class="card-body">
                     <?php if (isset($_GET['saved'])): ?><div class="alert alert-success"><?= $languageService->get('manual_achiv_success') ?></div><?php endif; ?>
                     <?php if ($error): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
-                    <form method="post" action="admincenter.php?site=achievements&action=manual_award" id="manualAwardForm">
+                    <form method="post" action="admincenter.php?site=admin_achievements&action=manual_award" id="manualAwardForm">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                         <input type="hidden" name="achievement_id" id="hidden_achievement_id" value="">
 
@@ -1151,7 +1151,7 @@ elseif ($action === 'manual_award') {
                                 <td><?= htmlspecialchars($log_row['admin_name']) ?></td>
                                 <td class="text-end">
                                     <?php
-                                        $deleteUrl = 'admincenter.php?site=achievements' . '&action=delete_manual_award' . '&id=' . (int)$log_row['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
+                                        $deleteUrl = 'admincenter.php?site=admin_achievements' . '&action=delete_manual_award' . '&id=' . (int)$log_row['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
                                     ?>
 
                                     <a href="#" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-confirm-url="<?= $deleteUrl ?>">
@@ -1214,7 +1214,7 @@ elseif ($action === 'add_points') {
                     </div>
                     <?php if (isset($_GET['saved'])): ?><div class="alert alert-success"><?= $languageService->get('bonuspoints_success') ?></div><?php endif; ?>
                     <?php if ($error): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
-                    <form method="post" action="admincenter.php?site=achievements&action=add_points">
+                    <form method="post" action="admincenter.php?site=admin_achievements&action=add_points">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                         <div class="mb-3">
                             <label for="user_id" class="form-label"><?= $languageService->get('manual_achiv_user') ?>:</label>
@@ -1276,7 +1276,7 @@ elseif ($action === 'add_points') {
                             <td><?= htmlspecialchars($log_row['admin_name']) ?></td>
                             <td class="text-end">
                                 <?php
-                                    $deleteUrl = 'admincenter.php?site=achievements' . '&action=delete_bonus_log' . '&log_id=' . (int)$log_row['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
+                                    $deleteUrl = 'admincenter.php?site=admin_achievements' . '&action=delete_bonus_log' . '&log_id=' . (int)$log_row['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
                                 ?>
 
                                 <a href="#" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-confirm-url="<?= $deleteUrl ?>">
@@ -1347,24 +1347,24 @@ else {
                 <i class="bi bi-trophy"></i> <span><?= $languageService->get('achievement_maintain') ?></span>
             </div>
             <div>
-                <a href="admincenter.php?site=achievements&action=add" class="btn btn-secondary"><?= $languageService->get('new_achievement') ?></a>
+                <a href="admincenter.php?site=admin_achievements&action=add" class="btn btn-secondary"><?= $languageService->get('new_achievement') ?></a>
                 <div class="btn-group ms-2 dropdown-hover">
                     <button type="button" class="btn btn-secondary dropdown-toggle" aria-expanded="false">
                         <?= $languageService->get('administration') ?>
                     </button>
 
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="admincenter.php?site=achievements&action=categories">
+                        <li><a class="dropdown-item" href="admincenter.php?site=admin_achievements&action=categories">
                             <i class="bi bi-tags me-2"></i> <?= $languageService->get('categories') ?>
                         </a></li>
-                        <li><a class="dropdown-item" href="admincenter.php?site=achievements&action=settings">
+                        <li><a class="dropdown-item" href="admincenter.php?site=admin_achievements&action=settings">
                             <i class="bi bi-sliders me-2"></i> <?= $languageService->get('settings') ?>
                         </a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="admincenter.php?site=achievements&action=add_points">
+                        <li><a class="dropdown-item" href="admincenter.php?site=admin_achievements&action=add_points">
                             <i class="bi bi-gift me-2"></i> <?= $languageService->get('bonuspoints_give') ?>
                         </a></li>
-                        <li><a class="dropdown-item" href="admincenter.php?site=achievements&action=manual_award">
+                        <li><a class="dropdown-item" href="admincenter.php?site=admin_achievements&action=manual_award">
                             <i class="bi bi-person-check me-2"></i> <?= $languageService->get('achiev_manually') ?>
                         </a></li>
                     </ul>
@@ -1408,7 +1408,7 @@ else {
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
                             <button type="submit" class="btn btn-primary me-2"><?= $languageService->get('filter') ?></button>
-                            <a href="admincenter.php?site=achievements" class="btn btn-outline-secondary"><?= $languageService->get('reset') ?></a>
+                            <a href="admincenter.php?site=admin_achievements" class="btn btn-outline-secondary"><?= $languageService->get('reset') ?></a>
                         </div>
                     </form>
                 </div>
@@ -1481,9 +1481,9 @@ else {
                     </div>
 
                     <div class="p-1 text-end mt-4">
-                        <a href="admincenter.php?site=achievements&action=edit&id=<?= (int)$row['id'] ?>" class="btn btn-warning d-inline-flex align-items-center gap-1 w-auto"><i class="bi bi-pencil-square"></i> <?= $languageService->get('edit') ?></a>
+                        <a href="admincenter.php?site=admin_achievements&action=edit&id=<?= (int)$row['id'] ?>" class="btn btn-warning d-inline-flex align-items-center gap-1 w-auto"><i class="bi bi-pencil-square"></i> <?= $languageService->get('edit') ?></a>
                         <?php
-                            $deleteUrl = 'admincenter.php?site=achievements' . '&action=delete' . '&id=' . (int)$row['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
+                            $deleteUrl = 'admincenter.php?site=admin_achievements' . '&action=delete' . '&id=' . (int)$row['id'] . '&csrf_token=' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
                         ?>
 
                         <a href="#" class="btn btn-danger d-inline-flex align-items-center gap-1 w-auto" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-confirm-url="<?= $deleteUrl ?>">
